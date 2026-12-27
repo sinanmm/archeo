@@ -1,4 +1,4 @@
-// Plays the pre-rendered film on a 2-D canvas.
+// Plays the film from single pictures on a 2-D canvas, for the few browsers that cannot play the packed film (tape.js).
 //  - every file is kept compressed; only a small window around the playhead is held decoded, so a phone never runs out of memory
 //  - a few frames across the whole film stay decoded at half size, so a hard flick always has a picture to show
 //  - neighbouring frames are blended while moving and settle on a clean frame at rest, so there are no steps and no ghosts
@@ -20,13 +20,13 @@ export class Reel {
     if (self.createImageBitmap) { try { return await createImageBitmap(b, half ? { resizeWidth: this.s.w >> 1, resizeHeight: this.s.h >> 1, resizeQuality: 'medium' } : undefined); } catch { try { return await createImageBitmap(b); } catch { /* fall through to an <img> */ } } }
     const im = new Image(), u = URL.createObjectURL(b); im.src = u; try { await im.decode(); return im; } catch { return null; } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
   }
-  async open(T, prog) {
+  async open(T) {
     const { n, end, intro } = this.s; this.at = clamp(T / end, 0, 1) * (n - 1); this.pos = this.at; const keys = []; for (let i = 0; i < n; i += this.step) keys.push(i); if (keys.at(-1) !== n - 1) keys.push(n - 1);
-    const names = T < .01 ? Array.from({ length: intro }, (_, i) => 'i' + pad(i)) : [], near = Math.round(this.at), all = names.length + 2; let done = 0; const tick = () => prog(++done / all);
+    const names = T < .01 ? Array.from({ length: intro }, (_, i) => 'i' + pad(i)) : [], near = Math.round(this.at);
     // 1. the opening picture. Nothing else is asked for until it is here, so it arrives quickly even on a weak signal
-    const first = await Promise.race([this.get(pad(near)), new Promise(r => setTimeout(r, 12000, null))]); if (first) this.put(near, await this.decode(first)); tick();
+    const first = await Promise.race([this.get(pad(near)), new Promise(r => setTimeout(r, 12000, null))]); if (first) this.put(near, await this.decode(first));
     // 2. the erosion opening, if it can be here within three seconds. Otherwise the page opens without it
-    const load = names.map(k => this.get(k).then(async b => { if (b && !this.late) this.key.set(k, await this.decode(b)); tick(); }));
+    const load = names.map(k => this.get(k).then(async b => { if (b && !this.late) this.key.set(k, await this.decode(b)); }));
     await Promise.race([Promise.all(load), new Promise(r => setTimeout(r, 3000))]); this.late = true; this.morph = names.every(k => this.key.get(k)) ? names : null; if (!this.morph) for (const k of names) { this.key.get(k)?.close?.(); this.key.delete(k); }
     // 3. a rough pass over the whole film, then every frame, while the page is already in use
     this.spare(keys).then(() => this.stream());
@@ -42,10 +42,10 @@ export class Reel {
     for (let d = 0; d <= R && this.busy.size < 4; d++) for (const i of d ? [c + d, c - d] : [c]) { if (i < Math.max(0, lo) || i > Math.min(this.s.n - 1, hi) || this.bmp.has(i) || this.busy.has(i) || this.busy.size >= 4) continue; const b = this.blob.get(pad(i)); if (!b) continue; this.busy.add(i); this.decode(b).then(m => { this.busy.delete(i); if (m) this.put(i, m); }, () => this.busy.delete(i)); }
   }
   pick(i) { if (this.bmp.has(i)) return [this.bmp.get(i), i]; for (let d = 1; d < 4; d++) { if (this.bmp.has(i - d)) return [this.bmp.get(i - d), i - d]; if (this.bmp.has(i + d)) return [this.bmp.get(i + d), i + d]; } let b = null, bd = 1e9, bi = -1; for (const [k, m] of [...this.key, ...this.bmp]) if (typeof k === 'number' && m && Math.abs(k - i) < bd) { bd = Math.abs(k - i); b = m; bi = k; } return [b, bi]; }
-  // how much larger the film is drawn than a photo that just fills the screen: the closing photo is scaled to match
-  fit(w, h) { this.zoom = Math.max(1, w / this.s.w * this.s.h / Math.max(h, w * 9 / 16)); const k = Math.min(devicePixelRatio || 1, this.s.w * 1.15 / w, 2.5); const W = Math.round(w * Math.max(k, .75)), H = Math.round(W * h / w); if (this.c.width !== W || this.c.height !== H) { this.c.width = W; this.c.height = H; this.last = ''; } }
+  fit(w, h) { const k = Math.min(devicePixelRatio || 1, this.s.w * 1.15 / w, 2.5); const W = Math.round(w * Math.max(k, .75)), H = Math.round(W * h / w); if (this.c.width !== W || this.c.height !== H) { this.c.width = W; this.c.height = H; this.last = ''; } }
   paint(im, a) { const w = im.width, h = im.height, { width: W, height: H } = this.c, k = Math.max(W / w, H / h); this.g.globalAlpha = a; this.g.drawImage(im, (W - w * k) / 2, (H - h * k) / 2, w * k, h * k); }
   draw(T, dt, intro, moving) {
+    if (this.hold) return;
     const { n, end } = this.s, f = clamp(T / end, 0, 1) * (n - 1), dir = f - this.at; this.at = f; this.window(dir);
     if (this.morph?.length && intro < 1 && f < 1) { const x = intro * this.morph.length, i = Math.min(this.morph.length - 1, Math.floor(x)); const tag = 'm' + x.toFixed(2); if (tag === this.last) return; this.last = tag; this.paint(this.key.get(this.morph[i]), 1); const nx = this.key.get(this.morph[i + 1]) || this.pick(0)[0]; if (nx) this.paint(nx, x - i); this.g.globalAlpha = 1; return; }
     if (this.morph?.length && intro >= 1) { for (const k of this.morph) { this.key.get(k)?.close?.(); this.key.delete(k); } this.morph = null; }

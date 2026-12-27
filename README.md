@@ -23,15 +23,31 @@ npm run dev
 | Colours, type, layout | `src/style.css` |
 | Camera path, sun, jet | `src/data/film.js` |
 | 3-D film | `src/gl/` |
-| Film playback on phones | `src/film.js` |
+| Film playback | `src/tape.js`, `src/tape.worker.js`, `src/film.js` |
 
 ## The film
 
-Computers with a graphics card draw the film live with WebGL. Phones, tablets and computers without one play
-the same film from frames in `public/film` (`p` portrait, `l` landscape). After changing anything in `src/gl` or
-`src/data/film.js`, render those frames again with `tools/frames.cjs`, then convert them with `tools/webp.py`.
+The page opens on a still picture of the valley. There is no loading screen, and nothing waits for the film.
 
-Add `?film=live` or `?film=frames` to the address to force either one.
+1. **Packed film** (`src/tape.js`): one H.264 file per shape of screen, `public/film/p.bin` (portrait) and `l.bin`
+   (landscape), listed in `src/data/tape-*.json`. A worker decodes it with the device's video chip and draws it
+   with WebGL, so scrolling is never held up. Phones and tablets play this one.
+2. **Live film** (`src/gl/`): computers with a graphics card build the real 3D scene in a second worker and change
+   over to it once it is ready and fast enough. If it is too slow, the packed film stays.
+3. **Plain pictures** (`src/film.js`, `public/film/p`, `public/film/l`): for browsers without WebCodecs or WebGL 2.
+
+Add `?film=tape` or `?film=live` to the address to force either film, and `?tape=worker`, `?tape=page` or
+`?tape=pictures` to choose how the packed one is played.
+
+After changing anything in `src/gl` or `src/data/film.js`, serve a build that includes `lab.html` and render again:
+
+| Step | Tool |
+| --- | --- |
+| Plain pictures and the opening still | `tools/frames.cjs`, then `tools/webp.py` |
+| How far the picture moves between moments | `tools/motion.cjs` |
+| Where the frames of the packed film go, more of them where it moves fast | `tools/pace.py` |
+| Render those frames, and the erosion (`intro:24`) | `tools/film.cjs` |
+| Pack them | `tools/pack.py` |
 
 | Technique | File |
 | --- | --- |
