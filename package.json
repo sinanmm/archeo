@@ -1,0 +1,34 @@
+{
+  "name": "arkheo-architects",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "bake": "gcc -O3 -march=native -ffast-math -o /tmp/erode tools/erode.c -lm && mkdir -p /tmp/arkheo-bake && /tmp/erode /tmp/arkheo-bake && python3 tools/bake.py /tmp/arkheo-bake public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sinanmm/archeo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/sinanmm/archeo/issues"
+  },
+  "homepage": "https://github.com/sinanmm/archeo#readme",
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "lenis": "^1.3.32",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
+  "private": true,
+  "type": "module"
+}
