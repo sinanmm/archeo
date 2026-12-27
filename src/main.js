@@ -96,9 +96,9 @@ async function boot() {
   for (let i = 0; i < 40 && !root.dataset.tape; i++) await new Promise(r => setTimeout(r, 100)); const g = gpu() || (want === 'live' && 'forced'); if (g) { root.dataset.film = 'wait'; build(g); }
 }
 function size() {
-  W = innerWidth; H = innerHeight; SH = stage.clientHeight; FH = film.offsetHeight - SH; unit = word.clientWidth / 1445; const s = box(), set = s[0] < s[1] * .95 ? 'p' : 'l'; zoom = Math.max(1, s[0] / (set === 'p' ? 760 / 1440 : 1600 / 900) / Math.max(s[1], s[0] * 9 / 16)); live?.size(s); if (tape && set !== tape.set) roll(); else tape?.size?.(s);
+  W = innerWidth; H = innerHeight; SH = stage.clientHeight; FH = film.offsetHeight - SH; unit = word.clientWidth / 1445; const s = box(), set = s[0] < s[1] * .95 ? 'p' : 'l'; zoom = [1.093 * Math.max(1, s[0] / (set === 'p' ? 760 / 1440 : 1600 / 900) / Math.max(s[1], s[0] * 9 / 16)), Math.max(1, 1.093 - .19 * Math.max(0, s[0] / s[1] - 16 / 9))]; live?.size(s); if (tape && set !== tape.set) roll(); else tape?.size?.(s);
 }
-let zoom = 1, sent = ''; // how much larger the film is drawn than a photo that just fills the screen: the closing photo is scaled to match
+let zoom = [1, 1], sent = ''; // the closing photo at the size it has in the last moments of the packed film, and of the live one
 // phones resize the window every time the address bar slides: only a real change of shape counts
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!fine && innerWidth === W && Math.abs(innerHeight - H) < 180) return; size(); layRail(); }, 140); });
 layRail(); document.fonts?.ready.then(() => { layRail(); size(); }); addEventListener('load', layRail);
@@ -112,7 +112,7 @@ function tick(now) {
     // the logo: its parts rise into place, then drift apart as the camera moves off
     const left = T > .06; if (!left || !gone) { halo.style.opacity = 1 - ss(.02, .06, T); const rise = calm ? 1 : clamp((now - start - 120) / 1500), w = ss(0, .052, T), o = 1 - ss(.022, .054, T); parts.forEach((g, i) => { const [, , , dx, dy, wait] = pieces[i], e = out(rise * 1.6 - wait); g.style.transform = `translate3d(${(dx * w * unit).toFixed(2)}px,${(((1 - e) * 58 + dy * w) * unit).toFixed(2)}px,0)`; g.style.opacity = e * o; }); word.style.visibility = left ? 'hidden' : ''; gone = left; }
     capV = 0; for (const c of caps) { const d = c.b - c.a, k = (T - c.a) / (c.b > 1 ? .020 : Math.min(.05, d * .32)), x = c.b > 1 ? 0 : ss(c.b - .024, c.b, T), on = T > c.a - .002 && T < c.b; if (on !== c.on) { c.on = on; c.el.style.visibility = on ? 'visible' : 'hidden'; } if (!on) continue; const n = c.w.length; c.w.forEach((s, i) => { s.style.transform = `translateY(${(1 - out(k * 1.5 - i / n * .6)) * 112}%)`; }); c.rest.forEach(r => { r.style.opacity = out(k * 1.3 - .4); }); c.el.style.opacity = 1 - x; c.el.style.transform = `translateY(${-x * 34}px)`; capV = Math.max(capV, Math.min(clamp(k), 1 - x)); } if (capV !== veilV) { veilV = capV; veil.style.opacity = capV * .95; }
-    const ro = ss(.960, .982, T); room.style.opacity = ro; room.style.transform = `scale(${(live ? 1 : zoom) * (1 + .05 * ss(.982, 1, T))})`;
+    const ro = ss(.960, .982, T); room.style.opacity = ro; room.style.transform = `scale(${zoom[live ? 1 : 0] * (1 + .05 * ss(.982, 1, T))})`;
     const ex = ss(fh - vh * .12, fh + vh * .62, y); if (ex !== exK) { exK = ex; frame.style.transform = ex > 0 ? `scale(${1 - ex * .13})` : ''; if (fine) frame.style.borderRadius = ex > 0 ? Math.round(ex * 16) * 2.4 + 'px' : ''; }
   }
   // nav
