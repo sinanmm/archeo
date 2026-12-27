@@ -71,7 +71,7 @@ void main(){vec4 t=texture2D(uTN,tuv(vP.xz));vec3 N=normalize(vec3(t.x,sqrt(max(
  vec3 V=normalize(uCam-vP);float sh=mix(1.,terrainShadow(vP),vRaw)*siteShadowAt(vP,N);float ao=m.b;
  vec3 c=shade(vP,Nb,V,g.a,g.r,0.,ao,sh);
  float tr=pow(sat(dot(-V,uSunDir)),4.)*g.canopy;c+=g.a*vec3(1.25,1.1,.4)*uSunCol*tr*.10*sh*(.4+.6*ao);
- gl_FragColor=vec4(aerial(c,vP),1.);}`;
+ gl_FragColor=vec4(aerial(c,vP),min(dot(g.a,vec3(.2126,.7152,.0722))*.5,.5));}`;
 
 export class Clipmap extends THREE.Group {
   constructor(U, tex, { n = 128, levels = 8, cell = 1.5 } = {}) {

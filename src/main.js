@@ -11,12 +11,15 @@ const evenodd = d => `<path fill-rule="evenodd" d="${d}"/>`;
 $('#load-mark').innerHTML = evenodd(logo.mark.d);
 $('.brand').innerHTML = `<svg viewBox="0 0 1440 412" aria-hidden="true">${evenodd(logo.mark.d)}<g transform="translate(455 8)">${logo.letters.map(l => `<g transform="translate(${l.x} 0)">${evenodd(l.d)}</g>`).join('')}<g transform="translate(0 203)">${evenodd(logo.arch.d)}</g></g></svg>`;
 const wordSVG = () => { const x0 = logo.letters[0].x, x1 = logo.letters.at(-1).x + logo.letters.at(-1).w; return `<svg viewBox="${x0} 0 ${x1 - x0} 203" aria-hidden="true">${logo.letters.map(l => `<g class="l" data-x="${l.x}" transform="translate(${l.x} 0)">${evenodd(l.d)}</g>`).join('')}</svg>`; };
-$('#word').innerHTML = wordSVG(); $('#foot').innerHTML = wordSVG();
-const letters = $$('#word .l'), tag = $('#tag');
+$('#foot').innerHTML = wordSVG();
+// the opening shows the mark itself, cut into its three solid pieces: the arch that carries the name, and the two layers beside it
+const cut = logo.mark.d.match(/M[^M]*/g), pieces = [[cut.filter((_, i) => i !== 1 && i !== 5).join(''), 60, -34], [cut[1], -62, 2], [cut[5], -84, 46]];
+$('#word').innerHTML = `<svg viewBox="0 0 399 412" aria-hidden="true">${pieces.map(p => `<g>${evenodd(p[0])}</g>`).join('')}</svg>`;
+const parts = $$('#word g'), tag = $('#tag');
 
 /* ---------- captions: words behind masks */
 const caps = $$('.cap').map(el => { const h = el.querySelector('h2'), wrap = n => [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w.trim()) return f.append(w); const o = document.createElement('span'), i = document.createElement('span'); o.className = 'w'; i.textContent = w; o.append(i); f.append(o); }); c.replaceWith(f); } else wrap(c); }); wrap(h); return { el, a: +el.dataset.a, b: +el.dataset.b, w: [...h.querySelectorAll('.w>span')], rest: [...el.children].filter(c => c !== h), on: null }; });
-$('#idx').innerHTML = CHAPTERS.map(c => `<li>${c.n}</li>`).join(''); const idxE = $('#idx'), idx = $$('#idx li'), tc = $('#tc'), chap = $('#chap'), tech = $('#tech'), hud = $('.hud'), frame = $('.frame'), veil = $('.veil'), scrim = $('.scrim'), room = $('#room'), film = $('#film'), nav = $('#nav');
+$('#idx').innerHTML = CHAPTERS.map(c => `<li>${c.n}</li>`).join(''); const idxE = $('#idx'), idx = $$('#idx li'), tech = $('#tech'), hud = $('.hud'), frame = $('.frame'), veil = $('.veil'), scrim = $('.scrim'), room = $('#room'), film = $('#film'), nav = $('#nav');
 
 /* ---------- sections */
 $('#marq').innerHTML = Array(2).fill(['Resorts', 'Residences', 'Interiors', 'Townships', 'Landscape', 'Commerce'].map(w => `<span>${w}</span><i>✦</i>`).join('')).join('');
@@ -82,8 +85,8 @@ function size() {
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!fine && innerWidth === W && Math.abs(innerHeight - H) < 180) return; size(); layRail(); }, 140); });
 layRail(); document.fonts?.ready.then(() => { layRail(); FH = film.offsetHeight - SH; }); addEventListener('load', layRail);
 
-/* adaptive resolution: hold the frame rate, give up pixels */
-let acc = 0, cnt = 0, last = 0; function pace(now) { const d = now - last; last = now; if (d > 250 || !world || now - t0 < 3500) return; acc += d; if (++cnt < 45) return; const m = acc / cnt; acc = cnt = 0; if (m > 23 && world.scale > .5) { world.scale = Math.max(.5, world.scale * .86); size(); } else if (m > 30 && world.q.ao) world.q.ao = false; else if (m > 60) play(); }
+/* adaptive resolution: hold the frame rate, give up pixels first, then lens blur, then bounced light, then play the frames */
+let acc = 0, cnt = 0, last = 0; function pace(now) { const d = now - last; last = now; if (d > 250 || !world || now - t0 < 3500) return; acc += d; if (++cnt < 45) return; const m = acc / cnt; acc = cnt = 0; const less = lo => { world.scale = Math.max(lo, world.scale * .86); size(); }; if (m <= 23) return; if (world.scale > .7) less(.7); else if (world.q.lens) world.q.lens = 0; else if (world.scale > .5) less(.5); else if (m > 30 && world.q.ao) world.q.ao = false; else if (m > 45) play(); }
 
 let before = 0, prevY = 0, techK = '', exK = 0, domT = -1, domY = -1, capV = 0; const railIm = cards.map(c => [c, c.querySelector('img'), c.querySelector('b')]), marq = $('#marq'), inside = $('#inside img'), insideF = $('#inside figure');
 function tick(now) {
@@ -93,11 +96,11 @@ function tick(now) {
     if (ready) { if (world?.post) { pace(now); if (T < .985) { world.mouse.x += ((fine && !calm ? mx / innerWidth * 2 - 1 : 0) - world.mouse.x) * .05; world.mouse.y += ((fine && !calm ? my / innerHeight * 2 - 1 : 0) - world.mouse.y) * .05; world.render(T, calm ? 12 : 8 + (now - t0) / 1000, ss(0, 1, intro)); } } else if (reel) reel.draw(T, dt, ss(0, 1, intro), Math.abs(tgt - T) > .0006); }
   }
   if (seen && !(T === domT && y === domY && ready && now - t0 > 3200)) { domT = ready ? T : -1; domY = y;
-    // wordmark: letters rise in, then part from the centre
-    const rise = calm ? 1 : clamp((now - t0) / 1500 - .12), w = ready ? ss(0, .052, T) : 0; letters.forEach((l, i) => { const o = i - 2.5, e = ready ? out(rise * 1.5 - Math.abs(o) * .1) : 0; l.setAttribute('transform', `translate(${+l.dataset.x + o * w * 74 - 65 * (Math.abs(o) * .10) * w} ${(1 - e) * 60 - Math.abs(o) * w * 13}) scale(${1 + Math.abs(o) * .10 * w})`); l.style.opacity = e * (1 - ss(.022, .054, T)); }); idxE.style.opacity = ss(.04, .06, T); scrim.style.setProperty('--h', 1 - ss(.02, .06, T)); tag.style.opacity = (ready ? ss(.35, .8, rise) : 0) * (1 - ss(.006, .026, T)); tag.style.transform = `translateY(${-T * 900}px)`; $('#word').style.visibility = T > .06 ? 'hidden' : '';
+    // the mark: its three pieces rise into place, then part as the camera moves off
+    const rise = calm ? 1 : clamp((now - t0) / 1500 - .12), w = ready ? ss(0, .052, T) : 0; parts.forEach((g, i) => { const e = ready ? out(rise * 1.45 - [0, .3, .16][i]) : 0, [, x, dy] = pieces[i]; g.setAttribute('transform', `translate(${x * w} ${(1 - e) * 54 + dy * w})`); g.style.opacity = e * (1 - ss(.022, .054, T)); }); idxE.style.opacity = ss(.04, .06, T); scrim.style.setProperty('--h', 1 - ss(.02, .06, T)); tag.style.opacity = (ready ? ss(.35, .8, rise) : 0) * (1 - ss(.006, .026, T)); tag.style.transform = `translateY(${-T * 900}px)`; $('#word').style.visibility = T > .06 ? 'hidden' : '';
     capV = 0; for (const c of caps) { const d = c.b - c.a, k = (T - c.a) / (c.b > 1 ? .020 : Math.min(.05, d * .32)), x = c.b > 1 ? 0 : ss(c.b - .024, c.b, T), on = T > c.a - .002 && T < c.b; if (on !== c.on) { c.on = on; c.el.style.visibility = on ? 'visible' : 'hidden'; } if (!on) continue; const n = c.w.length; c.w.forEach((s, i) => { s.style.transform = `translateY(${(1 - out(k * 1.5 - i / n * .6)) * 112}%)`; }); c.rest.forEach((r, i) => { const e = out(k * 1.3 - (i ? .55 : 0)); r.style.opacity = e; }); c.el.style.opacity = 1 - x; c.el.style.transform = `translateY(${-x * 34}px)`; capV = Math.max(capV, Math.min(clamp(k), 1 - x)); } veil.style.setProperty('--v', capV * .95);
     const ro = ss(.960, .982, T); room.style.opacity = ro; room.style.transform = `scale(${(reel?.zoom || 1) * (1 + .05 * ss(.982, 1, T))})`;
-    const f = Math.floor(T * 19 * 24), z = n => String(n).padStart(2, '0'); tc.textContent = `TC 00:00:${z(Math.floor(f / 24))}:${z(f % 24)}`; const ci = Math.max(0, CHAPTERS.findIndex(c => T >= c.t[0] && T < c.t[1])); if (techK !== ci) { techK = ci; idx.forEach((l, i) => l.classList.toggle('on', i === ci)); chap.textContent = `0${ci + 1} / ${CHAPTERS[ci].n}`; tech.innerHTML = CHAPTERS[ci].tech.join('<br>'); }
+    const ci = Math.max(0, CHAPTERS.findIndex(c => T >= c.t[0] && T < c.t[1])); if (techK !== ci) { techK = ci; idx.forEach((l, i) => l.classList.toggle('on', i === ci)); tech.innerHTML = CHAPTERS[ci].tech.join('<br>'); }
     const ex = ss(fh - vh * .12, fh + vh * .62, y); if (ex !== exK) { exK = ex; frame.style.transform = ex > 0 ? `scale(${1 - ex * .13})` : ''; frame.style.borderRadius = ex > 0 ? Math.round(ex * 16) * 2.4 + 'px' : ''; } hud.style.opacity = ready ? 1 - ss(0, .3, ex) : 0;
   }
   // nav

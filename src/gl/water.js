@@ -40,7 +40,7 @@ void main(){float d=distance(vP,uCam);vec3 V=(uCam-vP)/d;vec2 p=vP.xz;float ht=t
  vec3 H=normalize(V+uSunDir);float a=mix(.06,.17,sat(d/2500.))*mix(.7,1.2,gust);float a2=a*a;float nh=sat(dot(normalize(mix(N,vec3(0.,1.,0.),.25)),H));float D=a2/(PI*pow(nh*nh*(a2-1.)+1.,2.));float Fh=.02+.98*pow(1.-sat(dot(V,H)),5.);
  c+=uSunCol*min(D,40.)*Fh*sh*.25/max(.12,nv+uSunDir.y)*sat(uSunDir.y*14.+.05)*.5;
  float foam=smoothstep(.55,.0,dep+.25*sin(uTime*.7+texture2D(uNoise,p/40.).r*22.))*.35*smoothstep(.45,.7,texture2D(uNoise,p/5.).r);c=mix(c,vec3(.6)*(amb+uSunCol/PI*sh*sat(uSunDir.y)),foam);
- gl_FragColor=vec4(aerial(c,vP),1.);}` }));
+ gl_FragColor=vec4(aerial(c,vP),.012);}` }));
     this.frustumCulled = false; this.renderOrder = 20;
   }
 }

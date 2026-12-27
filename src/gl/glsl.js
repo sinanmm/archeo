@@ -6,7 +6,7 @@ export const common = /* glsl */`
 precision highp float; precision highp sampler2D; precision highp samplerCube;
 #define PI 3.14159265
 #define WORLD ${WORLD.toFixed(1)}
-uniform float uTime, uSunE, uHaze, uMist, uErode, uLights;
+uniform float uTime, uSunE, uHaze, uMist, uErode, uLights, uSeed;
 uniform vec3 uCam, uSunDir, uSunCol; uniform vec4 uElevMix;
 uniform sampler2D uSky, uTN, uShadowH, uNoise;
 float sat(float x){return clamp(x,0.,1.);} vec3 sat3(vec3 x){return clamp(x,0.,1.);}
@@ -48,8 +48,20 @@ vec3 shade(vec3 P,vec3 N,vec3 V,vec3 alb,float rough,float metal,float ao,float 
 // site shadow map (towers, settlement, terraces) — percentage-closer filtered
 export const siteShadow = /* glsl */`
 uniform sampler2D uSiteShadow; uniform mat4 uSiteM;
+float siteShadowRaw(vec3 P){vec4 q=uSiteM*vec4(P,1.);vec3 s=q.xyz*.5+.5;if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 1.;return step(s.z-.0009,textureLod(uSiteShadow,s.xy,0.).r);}
 float siteShadowAt(vec3 P,vec3 N){vec4 q=uSiteM*vec4(P+N*.35,1.);vec3 s=q.xyz*.5+.5;if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.))))return 1.;
- float r=0.;float ph=hash1(gl_FragCoord.xy)*6.283;for(int i=0;i<6;i++){float a=float(i)*2.4+ph,l=sqrt((float(i)+.5)/6.)*2.6/2048.;r+=step(s.z-.0009,texture2D(uSiteShadow,s.xy+vec2(cos(a),sin(a))*l).r);}return r/6.;}
+ float r=0.;float ph=hash1(gl_FragCoord.xy+uSeed*17.3)*6.283;for(int i=0;i<6;i++){float a=float(i)*2.4+ph,l=sqrt((float(i)+.5)/6.)*2.6/2048.;r+=step(s.z-.0009,texture2D(uSiteShadow,s.xy+vec2(cos(a),sin(a))*l).r);}return r/6.;}
+`;
+
+// PHYSICALLY BASED SURFACES: colour, normal and roughness of eight real materials (tools/materials.py)
+export const pbr = /* glsl */`
+precision highp sampler2DArray; uniform sampler2DArray tPC,tPN;
+struct Srf{vec3 a;float r;vec3 n;};
+Srf srf(vec2 uv,float l){Srf s;vec3 c=texture(tPC,vec3(uv,l)).rgb;vec3 q=texture(tPN,vec3(uv,l)).rgb;s.a=c*c;s.n.xy=q.xy*2.-1.;s.n.z=sqrt(max(.05,1.-dot(s.n.xy,s.n.xy)));s.r=q.z;return s;}
+`;
+// light in the air (vapour, exhaust, lamp glow) is drawn after the lens and stops at the scene behind it
+export const inAir = /* glsl */`uniform sampler2D tDepth;uniform mat4 uInvVP;uniform vec2 uRes;
+float sceneDist(){vec2 u=gl_FragCoord.xy/uRes;float z=texture2D(tDepth,u).r;if(z>.999999)return 1e6;vec4 q=uInvVP*vec4(vec3(u,z)*2.-1.,1.);return distance(q.xyz/q.w,uCam);}
 `;
 
 export const heightVS = /* glsl */`

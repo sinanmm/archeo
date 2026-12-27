@@ -29,7 +29,7 @@ npm run dev
 
 Computers with a graphics card draw the film live with WebGL. Phones, tablets and computers without one play
 the same film from frames in `public/film` (`p` portrait, `l` landscape). After changing anything in `src/gl` or
-`src/data/film.js`, render those frames again with `tools/frames.cjs`, then convert them to WebP.
+`src/data/film.js`, render those frames again with `tools/frames.cjs`, then convert them with `tools/webp.py`.
 
 Add `?film=live` or `?film=frames` to the address to force either one.
 
@@ -43,3 +43,11 @@ Add `?film=live` or `?film=frames` to the address to force either one.
 | Vapor cone, wingtip vortices, shock diamonds | `jet.js` |
 | Wave function collapse | `wfc.js`, `site.js` |
 | Interior mapping | `site.js` |
+| Bevelled geometry | `site.js`, chamfered boxes, ring beams and copings |
+| PBR materials | `tools/materials.py` bakes the eight surfaces, `site.js` lights them |
+| Global illumination | `post.js`, bounced light and contact shade from the picture itself |
+| Surface imperfections | `site.js`, rain streaks, algae, worn edges, uneven glass; `jet.js`, worn paint |
+| Volumetric light | `post.js`, sun shafts cut by shadows; `site.js`, glow round the lamps |
+| Depth of field | `post.js`, focus distances in `src/data/film.js` |
+
+`python3 tools/materials.py public` bakes the surfaces again. `tools/impostors` draws the trees.

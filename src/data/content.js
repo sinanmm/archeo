@@ -2,9 +2,9 @@
 export const CHAPTERS = [
   { t: [0, .17], n: 'The soil', tech: ['Hydraulic erosion', 'Geometry clipmaps', 'Texture splatting', 'Rayleigh scattering', 'Crepuscular rays'] },
   { t: [.17, .405], n: 'The falcon', tech: ['Vapor cone', 'Wingtip vortices', 'Shock diamonds', 'Image-based lighting'] },
-  { t: [.405, .645], n: 'The settlement', tech: ['Wave function collapse', 'Image-based lighting', 'Crepuscular rays'] },
-  { t: [.645, .83], n: 'The towers', tech: ['Interior mapping', 'Image-based lighting', 'Texture splatting'] },
-  { t: [.83, 1.01], n: 'The room', tech: ['Interior mapping'] },
+  { t: [.405, .645], n: 'The settlement', tech: ['Wave function collapse', 'Bevelled geometry', 'PBR materials', 'Global illumination'] },
+  { t: [.645, .83], n: 'The towers', tech: ['Interior mapping', 'Surface imperfections', 'Volumetric light', 'Depth of field'] },
+  { t: [.83, 1.01], n: 'The room', tech: ['Interior mapping', 'Depth of field'] },
 ];
 export const LANDMARKS = [
   { img: 'glenora', name: 'Glenora Global Village', place: 'Mixed-use village', text: 'Twin towers crown a terraced hillside. Rows of villas step down to the water, with an amphitheatre on the promenade.' },

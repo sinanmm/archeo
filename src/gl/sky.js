@@ -40,7 +40,7 @@ export class Sky {
       uniforms: { ...U, uInv: { value: new THREE.Matrix4() } }, depthWrite: false, depthFunc: THREE.LessEqualDepth,
       vertexShader: `varying vec3 vD;uniform mat4 uInv;void main(){vec4 a=uInv*vec4(position.xy,1.,1.);vec4 b=uInv*vec4(position.xy,-1.,1.);vD=a.xyz/a.w-b.xyz/b.w;gl_Position=vec4(position.xy,1.,1.);}`,
       fragmentShader: common + clouds + /* glsl */`varying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=skyLUT(d);
-        float mu=dot(d,uSunDir);c+=uSunCol*smoothstep(.99994,.99998,mu)*26.*smoothstep(-.004,.004,d.y);c+=uSunCol*.012*pow(sat(mu),900.);
+        float mu=dot(d,uSunDir);c+=uSunCol*smoothstep(.999945,.999992,mu)*30.*smoothstep(-.004,.004,d.y);c+=uSunCol*(.014*pow(sat(mu),900.)+.16*pow(sat(mu),4200.)+2.2*pow(sat(mu),15000.));
         c=cloudDeck(c,d,1.);gl_FragColor=vec4(min(c,vec3(400.)),1.);}`,
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = -10;

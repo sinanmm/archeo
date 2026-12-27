@@ -1,24 +1,29 @@
 // Forest: relit impostors of procedurally grown trees, scattered by what the erosion left behind.
 import * as THREE from 'three';
-import { common, env } from './glsl.js';
+import { common, env, siteShadow } from './glsl.js';
 
 export const treeMat = (U, tex) => new THREE.ShaderMaterial({
   uniforms: { ...U, tRGB: tex.trees, tNRA: tex.treesN, uFade: { value: new THREE.Vector4(0, 0, 1e9, 1e9) } }, side: THREE.DoubleSide, alphaToCoverage: true,
   vertexShader: common + /* glsl */`
-attribute vec4 iPos; attribute vec4 iDat; uniform vec4 uFade; varying vec2 vUv; varying vec3 vP,vR,vF; varying vec4 vD; varying float vH;
+attribute vec4 iPos; attribute vec4 iDat; uniform vec4 uFade; varying vec2 vUv; varying vec3 vP,vR,vF; varying vec4 vD; varying float vH,vS;
 void main(){vec3 c=iPos.xyz;vec3 to=uCam-c;float d=length(to);float k=smoothstep(uFade.x,uFade.y,d+(iDat.w-.5)*120.)*(1.-smoothstep(uFade.z,uFade.w,d+(iDat.w-.5)*160.));
  vec3 f=normalize(vec3(to.x,0.,to.z)+1e-4);vec3 r=vec3(f.z,0.,-f.x);float el=clamp(to.y/d,-.1,.95);vec3 up=normalize(vec3(0.,1.,0.)-f*el*.62);
  float s=iPos.w*k*smoothstep(.50+.32*iDat.w,.68+.32*iDat.w,uErode);float mir=iDat.w>.5?1.:-1.;vec2 q=position.xy;float sway=sin(uTime*1.1+c.x*.05+c.z*.07)*.012*q.y*q.y;vec3 p=c+r*(q.x*s+sway*s)+up*q.y*s*(1.+.0*el)-vec3(0.,s*.03,0.);
- float kd=iDat.x;vec2 cell=vec2(mod(kd,4.),1.-floor(kd/4.));vUv=(cell+vec2(q.x*mir+.5,q.y))/vec2(4.,2.);vH=q.y;vP=p;vR=r*mir;vF=f;vD=iDat;if(k<.01)p=vec3(0.,-1e5,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader: common + env + /* glsl */`
-uniform sampler2D tRGB,tNRA; varying vec2 vUv; varying vec3 vP,vR,vF; varying vec4 vD; varying float vH;
+ float kd=iDat.x;vec2 cell=vec2(mod(kd,4.),1.-floor(kd/4.));vUv=(cell+vec2(q.x*mir+.5,q.y))/vec2(4.,2.);vH=q.y;vP=p;vR=r*mir;vF=f;vD=iDat;vS=s;if(k<.01)p=vec3(0.,-1e5,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader: common + env + siteShadow + /* glsl */`
+uniform sampler2D tRGB,tNRA; varying vec2 vUv; varying vec3 vP,vR,vF; varying vec4 vD; varying float vH,vS;
 void main(){vec3 na=texture2D(tNRA,vUv,-.6).rgb;float lod=length(fwidth(vUv)*vec2(2048.,1024.));float a=na.b*(1.+min(lod*.10,.9));float al=sat((a-.42)/max(fwidth(a),.02)+.5);if(al<.12)discard;
  vec3 alb=texture2D(tRGB,vUv,-.5).rgb;alb*=alb;alb=mix(alb,alb*vec3(1.30,1.06,.66),vD.y)*mix(.55,1.05,vD.z);alb=mix(vec3(dot(alb,vec3(.3,.6,.1))),alb,.86);
  vec2 n=na.rg*2.-1.;float nz=sqrt(max(0.,1.-dot(n,n)));vec3 Y=vec3(0.,1.,0.);vec3 cu=normalize(Y*.971-vF*.238),cb=normalize(Y*.238+vF*.971);vec3 N=normalize(vR*n.x+cu*n.y+cb*nz);
- vec3 V=normalize(uCam-vP);float sh=terrainShadow(vP);float nl=dot(N,uSunDir);float ao=mix(.30,1.,smoothstep(.12,.62,vH));
+ vec3 V=normalize(uCam-vP);float sh=terrainShadow(vP);if(sh>.01)sh*=mix(.12,1.,siteShadowAt(vP+uSunDir*vS*.30,N));float nl=dot(N,uSunDir);float ao=mix(.30,1.,smoothstep(.12,.62,vH));
  vec3 E=envAt(N,1.)*ao+uSunCol/PI*sh*(sat(nl)*.95+.05)*mix(.6,1.,ao);vec3 c=alb*E;
  float tr=pow(sat(dot(-V,uSunDir)),3.)*.75+sat(-nl)*.22;c+=alb*vec3(1.2,1.12,.40)*uSunCol*sh*tr*.13*ao;c+=envAt(reflect(-V,N),.6)*.018*ao;
  gl_FragColor=vec4(aerial(c,vP),al);}` });
+
+// the same trees seen from the sun, so they throw shadows on the lawns, the walls and each other
+export const treeShadowMat = (U, tex) => new THREE.ShaderMaterial({ uniforms: { ...U, tNRA: tex.treesN }, side: THREE.DoubleSide,
+  vertexShader: common + `uniform mat4 uSiteM;attribute vec4 iPos,iDat;varying vec2 vUv;void main(){vec3 f=normalize(vec3(uSunDir.x,0.,uSunDir.z)),r=vec3(f.z,0.,-f.x);float s=iPos.w*smoothstep(.50+.32*iDat.w,.68+.32*iDat.w,uErode);vec3 p=iPos.xyz+r*position.x*s+vec3(0.,position.y*s-s*.03,0.);float mir=iDat.w>.5?1.:-1.,kd=iDat.x;vUv=(vec2(mod(kd,4.),1.-floor(kd/4.))+vec2(position.x*mir+.5,position.y))/vec2(4.,2.);gl_Position=uSiteM*vec4(p,1.);}`,
+  fragmentShader: 'uniform sampler2D tNRA;varying vec2 vUv;void main(){if(texture2D(tNRA,vUv).b<.42)discard;gl_FragColor=vec4(1.);}' });
 
 const quad = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
 export function treeMesh(list, mat) {

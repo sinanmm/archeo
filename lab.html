@@ -1,5 +1,5 @@
 <!doctype html><body style="margin:0;background:#000"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas><script type="module">
 import { World } from '/src/gl/world.js';
 const q=new URLSearchParams(location.search);const w=new World(document.getElementById('c'),q.get('q')||'mid');w.still=true;const t0=performance.now();
-try{await w.load('./');console.log('loaded',Math.round(performance.now()-t0),'ms tris',w.site.tris,JSON.stringify(w.site.stats));w.resize(innerWidth,innerHeight,1);window.shot=(t,time=12,intro=1)=>{const a=performance.now();w.render(t,time,intro);const p=new Uint8Array(4);w.r.getContext().readPixels(0,0,1,1,6408,5121,p);return Math.round(performance.now()-a)};window.w=w;window.ok=1}catch(e){console.log('ERR',e.stack);window.ok=2}
+try{await w.load('./');console.log('loaded',Math.round(performance.now()-t0),'ms tris',w.site.tris,JSON.stringify(w.site.stats));w.resize(innerWidth,innerHeight,1);window.shot=(t,time=12,intro=1,n=+(q.get('n')||1))=>{const a=performance.now();w.render(t,time,intro,n);const p=new Uint8Array(4);w.r.getContext().readPixels(0,0,1,1,6408,5121,p);return Math.round(performance.now()-a)};window.w=w;window.ok=1}catch(e){console.log('ERR',e.stack);window.ok=2}
 </script>
