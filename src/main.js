@@ -29,13 +29,19 @@ const frame = $('.frame'), veil = $('.veil'), halo = $('.halo'), room = $('#room
 /* ---------- sections */
 $('#marq').innerHTML = Array(2).fill(['Resorts', 'Residences', 'Interiors', 'Townships', 'Landscape', 'Commerce'].map(w => `<span>${w}</span><i>✦</i>`).join('')).join('');
 const say = $('#say'); say.innerHTML = say.textContent.trim().split(' ').map(w => `<span>${w}</span>`).join(' '); const sayW = [...say.children];
-$('#rail').innerHTML = LANDMARKS.map((p, i) => `<button class="lm" data-img="${p.img}"><span class="im"><img src="./work/${p.img}.webp" srcset="./work/${p.img}-s.webp 900w, ./work/${p.img}.webp 2000w" sizes="(max-width:820px) 90vw, 76vw" alt="${p.name}, ${p.place}" loading="lazy"></span><b aria-hidden="true">${i + 1}</b><span class="t"><span><strong>${p.name}</strong><small>${p.place}</small></span><span>${p.text}</span></span></button>`).join('');
+$('#rail').innerHTML = LANDMARKS.map((p, i) => `<button class="lm" data-img="${p.img}"><span class="im"><img src="./work/${p.img}.webp" srcset="./work/${p.img}-s.webp 900w, ./work/${p.img}.webp 2000w" sizes="(max-width:820px) 90vw, 76vw" alt="${p.name}, ${p.place}" loading="lazy"${p.focus ? ` style="object-position:${p.focus}"` : ''}></span><b aria-hidden="true">${i + 1}</b><span class="t"><span><strong>${p.name}</strong><small>${p.place}</small></span><span>${p.text}</span></span></button>`).join('');
 $('#list').innerHTML = HOMES.map(p => `<li><button data-img="${p.img}"><img src="./work/${p.img}-s.webp" alt="" loading="lazy"><strong>${p.name}</strong><span>${p.place}</span><i aria-hidden="true">↗</i></button></li>`).join('');
 $('#peek').innerHTML = HOMES.map(p => `<img src="./work/${p.img}-s.webp" alt="" loading="lazy" data-k="${p.img}">`).join('');
 $('#places tbody').innerHTML = PLACES.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 
-/* project viewer */
-const view = $('#view'), all = [...LANDMARKS, ...HOMES]; const open = k => { const p = all.find(x => x.img === k); const im = view.querySelector('img'); im.src = `./work/${k}.webp`; im.alt = `${p.name}, ${p.place}`; view.querySelector('h3').textContent = p.name; view.querySelector('.where').textContent = p.place; view.querySelector('.what').textContent = p.text; view.showModal(); };
+/* project viewer: one picture, or a strip that swipes */
+const view = $('#view'), strip = $('#shots'), all = [...LANDMARKS, ...HOMES]; let shots = [], at = 0, turnAt = 0;
+const pic = ([k, t], i, p) => `<img src="./work/${k}.webp" srcset="./work/${k}-s.webp 900w, ./work/${k}.webp 2000w" sizes="(max-width:820px) 70vw, 1240px" alt="${p.name}, ${t || p.place}"${i ? ' loading="lazy"' : ''} decoding="async">`;
+const showAt = i => { at = i; $('#shot').textContent = `${shots[i][1]}\n${i + 1} of ${shots.length}`; $('#back').disabled = i === 0; $('#fwd').disabled = i === shots.length - 1; };
+const turn = d => { const i = clamp(at + d, 0, shots.length - 1); if (i === at) return; turnAt = performance.now(); strip.scrollTo({ left: i * strip.clientWidth, behavior: calm ? 'auto' : 'smooth' }); showAt(i); };
+const open = k => { const p = all.find(x => x.img === k); shots = p.shots || [[k]]; strip.innerHTML = shots.map((s, i) => pic(s, i, p)).join(''); view.classList.toggle('many', shots.length > 1); view.querySelector('h3').textContent = p.name; view.querySelector('.where').textContent = p.place; view.querySelector('.what').textContent = p.more || p.text; view.showModal(); view.scrollTop = 0; strip.scrollLeft = 0; if (shots.length > 1) showAt(0); };
+strip.addEventListener('scroll', () => { if (shots.length < 2 || performance.now() - turnAt < 700) return; const i = clamp(Math.round(strip.scrollLeft / strip.clientWidth), 0, shots.length - 1); if (i !== at) showAt(i); }, { passive: true });
+$('#back').onclick = () => turn(-1); $('#fwd').onclick = () => turn(1); view.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && shots.length > 1) { e.preventDefault(); turn(d); } });
 $$('[data-img]').forEach(b => b.addEventListener('click', () => open(b.dataset.img))); $('#shut').onclick = () => view.close(); view.addEventListener('click', e => e.target === view && view.close());
 /* rail */
 const rail = $('#rail'), cards = [...rail.children]; let pinned = false, travel = 0, marqW = 1; const land = $('#landmarks');

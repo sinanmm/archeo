@@ -40,14 +40,14 @@
 <section id="studio">
   <p class="eye">The studio</p>
   <p class="say" id="say">We stand together under one name, one standard, and one unrelenting purpose: to create spaces that do not merely exist, but matter.</p>
-  <dl class="stats"><div><dt>Projects in the current portfolio</dt><dd>26</dd></div><div><dt>Private residences among them</dt><dd>12</dd></div><div><dt>States, Kerala and Tamil Nadu</dt><dd>2</dd></div></dl>
+  <dl class="stats"><div><dt>Projects in the current portfolio</dt><dd>27</dd></div><div><dt>Private residences among them</dt><dd>12</dd></div><div><dt>States, Kerala and Tamil Nadu</dt><dd>2</dd></div></dl>
 </section>
 
 <div class="marq" aria-hidden="true"><div id="marq"></div></div>
 
 <section id="landmarks">
   <div class="pin">
-    <div class="lead"><p class="eye">Landmarks</p><h2>Four landscapes, <em>one hand.</em></h2><p>We do not follow the direction of architecture. We intend to define it.</p><div class="arrows"><button id="prev" aria-label="Previous project">←</button><button id="next" aria-label="Next project">→</button></div></div>
+    <div class="lead"><p class="eye">Landmarks</p><h2>Five landscapes, <em>one hand.</em></h2><p>We do not follow the direction of architecture. We intend to define it.</p><div class="arrows"><button id="prev" aria-label="Previous project">←</button><button id="next" aria-label="Next project">→</button></div></div>
     <div class="rail" id="rail" tabindex="0" aria-label="Landmark projects"></div>
   </div>
 </section>
@@ -82,7 +82,7 @@
 
 <footer><div id="foot" aria-hidden="true"></div><div class="fine"><p>Arkheo Architects, Malappuram, Kerala</p><p>The opening film is a real-time computer visualisation and does not show a built site. Project images are architectural renders.</p><a href="#top">Back to the start</a></div></footer>
 
-<dialog id="view"><button id="shut" aria-label="Close project">Close</button><img alt=""><div><h3></h3><p class="where"></p><p class="what"></p></div></dialog>
+<dialog id="view" aria-labelledby="v-name"><button id="shut" aria-label="Close project">Close</button><div class="reel"><div id="shots"></div><div class="turn"><p id="shot" role="status"></p><button id="back" aria-label="Previous picture">←</button><button id="fwd" aria-label="Next picture">→</button></div></div><div class="about"><h3 id="v-name"></h3><p class="where"></p><p class="what"></p></div></dialog>
 <div id="cur" aria-hidden="true"><span></span></div>
 <script type="module" src="/src/main.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

@@ -1,6 +1,19 @@
 // Everything here comes from the studio's own portfolio and project drive.
 export const LANDMARKS = [
   { img: 'glenora', name: 'Glenora Global Village', place: 'Mixed-use village', text: 'Twin towers crown a terraced hillside. Rows of villas step down to the water, with an amphitheatre on the promenade.' },
+  {
+    img: 'bluezone', name: 'Blue Zone Habitat', place: 'Anakkayam, Manjeri', focus: '50% 0%',
+    text: 'Curved white villas on planted streets, with gardens, a park and a shared clubhouse. A community drawn around open green.',
+    more: 'A villa community planned around open green. Its four villa designs are Neura, Quantra, Aurexa and Lynora. The curved clubhouse beside the villa gate holds a library, gym, games room, hall, workspaces and pools. Outside are a zen garden, a moonlight garden and a park. The plan also has a round business tower, an Entrepreneur’s Business School, indoor sports and a five-a-side pitch.',
+    shots: [
+      ['bluezone', 'The villa street at dusk'], ['bluezone-gate', 'The entrance gate'], ['bluezone-street', 'Villas along the street'],
+      ['bluezone-villa', 'Double-height villa'], ['bluezone-villa2', 'Ribbon-front villa'], ['bluezone-club', 'The clubhouse'],
+      ['bluezone-bridge', 'The panorama bridge'], ['bluezone-library', 'Clubhouse library'], ['bluezone-pool', 'Clubhouse pool'],
+      ['bluezone-dining', 'Villa dining room'], ['bluezone-court', 'Planted villa court'], ['bluezone-zen', 'Zen garden'],
+      ['bluezone-moon', 'Moonlight garden'], ['bluezone-water', 'Water garden'], ['bluezone-park', 'The park'],
+      ['bluezone-school', 'The business school'], ['bluezone-plan', 'The site from above'],
+    ],
+  },
   { img: 'wild', name: 'Wild Brook Resort', place: 'Kakkadampoyil', text: 'Sharp-angled cottages and geodesic glamping domes, raised on stilts to touch the earth lightly and keep the mountain views open.' },
   { img: 'inwud', name: 'Inwud', place: 'Furniture showroom', text: 'A white shell sweeps up from the ground and over a glass-walled showroom.' },
   { img: 'wayanad', name: 'Wayanad Resort', place: 'Wayanad', text: 'A tranquil retreat that balances contemporary elegance with the surrounding landscape.' },
@@ -15,4 +28,4 @@ export const HOMES = [
   { img: 'jabir', name: 'Jabir Residence', place: 'Vailathur', text: 'A balanced façade, elegant pitched roofs and a spacious porch with a detached carport.' },
   { img: 'anvar', name: 'Anvar Residence', place: 'Mukkam', text: 'Overlapping gables with full-height glass, and a perforated brick screen across the garden side.' },
 ];
-export const PLACES = [['Wayanad', 'Resort'], ['Kakkadampoyil', 'Resort'], ['Mukkam', 'Three residences'], ['Edakkara', 'Karadan Township'], ['Kottakkal', 'Boutique interior'], ['Kuttipuram', 'Residence'], ['Kannur', 'Residence'], ['Trichy, Tamil Nadu', 'Beauty parlour, residence, auditorium']];
+export const PLACES = [['Anakkayam, Manjeri', 'Villa community'], ['Wayanad', 'Resort'], ['Kakkadampoyil', 'Resort'], ['Mukkam', 'Three residences'], ['Edakkara', 'Karadan Township'], ['Kottakkal', 'Boutique interior'], ['Kuttipuram', 'Residence'], ['Kannur', 'Residence'], ['Trichy, Tamil Nadu', 'Beauty parlour, residence, auditorium']];
